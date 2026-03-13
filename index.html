@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ملف: مُحوِي الحقيقة</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0c0b;
+            color: #00ffaa;
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+            height: 100vh;
+            position: relative;
+        }
+
+        /* Matrix Rain */
+        #matrix-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.3;
+            filter: blur(0.5px);
+        }
+
+        /* واجهة التحقيق الغامضة */
+        .case-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 750px;
+            background: rgba(0, 20, 10, 0.85);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid #00ffaa;
+            box-shadow: 0 0 50px rgba(0, 255, 170, 0.3), inset 0 0 20px rgba(0, 255, 170, 0.1);
+            padding: 2.5rem 2rem;
+            border-radius: 24px;
+            text-align: center;
+            z-index: 1;
+            animation: flicker 8s infinite;
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            3% { opacity: 0.9; }
+            6% { opacity: 1; }
+            7% { opacity: 0.8; }
+            8% { opacity: 1; }
+            9% { opacity: 0.9; }
+            10% { opacity: 1; }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            font-weight: 300;
+            border-bottom: 2px solid #00ffaa;
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+            text-shadow: 0 0 15px #00ffaa;
+            word-break: break-word;
+        }
+
+        .sub {
+            color: #aaffdd;
+            margin-bottom: 2rem;
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        /* أزرار اللغز */
+        .puzzle-grid {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .puzzle-btn {
+            width: 90px;
+            height: 90px;
+            background: #0f1f1a;
+            border: 2px solid #00ffaa;
+            color: #00ffaa;
+            font-size: 2.8rem;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            border-radius: 18px;
+            cursor: pointer;
+            box-shadow: 0 0 20px #00ffaa33, inset 0 0 10px #00ffaa22;
+            transition: 0.2s ease-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .puzzle-btn:hover {
+            transform: scale(1.15);
+            background: #1a3a30;
+            box-shadow: 0 0 35px #00ffaa;
+        }
+
+        .puzzle-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* قسم الدخول السري */
+        .access-panel {
+            margin-top: 25px;
+            border-top: 1px dashed #00ffaa55;
+            padding-top: 25px;
+            transition: 0.3s;
+        }
+
+        .access-panel.hidden {
+            display: none;
+        }
+
+        .lock-icon {
+            font-size: 2.2rem;
+            filter: drop-shadow(0 0 8px #00ffaa);
+        }
+
+        input {
+            background: #102f25;
+            border: 1px solid #00ffaa;
+            padding: 14px 22px;
+            width: 70%;
+            max-width: 320px;
+            color: #b3ffdd;
+            font-family: 'Courier New', monospace;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            outline: none;
+            margin: 15px 0 10px;
+            text-align: center;
+        }
+
+        input::placeholder {
+            color: #4d9e83;
+            font-size: 1rem;
+        }
+
+        .btn-terminal {
+            background: transparent;
+            border: 2px solid #00ffaa;
+            color: #00ffaa;
+            padding: 12px 35px;
+            font-size: 1.3rem;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .btn-terminal:hover {
+            background: #00ffaa;
+            color: #0a1a14;
+            box-shadow: 0 0 30px #00ffaa;
+        }
+
+        .hint-text {
+            color: #6faa97;
+            font-size: 0.95rem;
+            margin-top: 20px;
+            border: 1px dashed #3f6d5b;
+            padding: 8px 15px;
+            display: inline-block;
+            border-radius: 30px;
+            background: #0d2620;
+        }
+
+        #status-message {
+            min-height: 30px;
+            margin: 15px 0 5px;
+            font-weight: bold;
+            color: #88ffcc;
+        }
+
+        /* الملفات السرية */
+        .secret-files {
+            display: none;
+            margin: 30px 0 20px;
+            border: 1px solid #00ffaa;
+            padding: 15px 10px;
+            border-radius: 18px;
+            background: #051510;
+        }
+
+        .secret-files h3 {
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+            font-weight: 300;
+            letter-spacing: 3px;
+        }
+
+        .file-card {
+            border: 1px solid #3faa83;
+            padding: 15px 20px;
+            margin: 12px 0;
+            cursor: pointer;
+            border-radius: 12px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            transition: 0.2s;
+            background: #0b241e;
+        }
+
+        .file-card:hover {
+            background: #1c463a;
+            border-color: #aaffdd;
+            transform: translateX(-5px);
+            box-shadow: 0 5px 15px #00000055;
+        }
+
+        .file-emoji {
+            font-size: 1.9rem;
+        }
+
+        #finishMission {
+            background: transparent;
+            border: 3px solid #f0f;
+            color: #ffaaff;
+            padding: 15px 35px;
+            font-size: 1.5rem;
+            border-radius: 60px;
+            margin-top: 25px;
+            font-weight: bold;
+            letter-spacing: 4px;
+            text-shadow: 0 0 10px magenta;
+            box-shadow: 0 0 30px #ff00aa55;
+            display: none;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+        }
+
+        #finishMission:hover {
+            background: #f0f;
+            color: #000;
+            border-color: #ff88ff;
+            box-shadow: 0 0 70px magenta;
+        }
+
+        .glitch {
+            animation: glitch 3s infinite;
+        }
+
+        @keyframes glitch {
+            0%, 100% { transform: skew(0deg, 0deg); opacity: 1; }
+            95% { transform: skew(5deg, -2deg); opacity: 0.9; }
+            96% { transform: skew(-5deg, 3deg); opacity: 0.8; }
+            97% { transform: skew(0deg, 0deg); opacity: 1; }
+        }
+
+        .access-badge {
+            background: #1f4d3d;
+            color: #aaffdd;
+            border: 2px solid #00ffaa;
+            border-radius: 40px;
+            padding: 12px 20px;
+            margin: 15px 0;
+            font-size: 1.2rem;
+            display: inline-block;
+            box-shadow: 0 0 20px #00ffaa;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="matrix-canvas"></canvas>
+
+    <main class="case-container">
+        <h1 class="glitch">? من فرم الصحن</h1>
+        <p class="sub">—— قضية رقم: ███/?? ——</p>
+
+        <!-- Puzzle -->
+        <div class="puzzle-grid">
+            <button class="puzzle-btn" onclick="recordKey(1)">1</button>
+            <button class="puzzle-btn" onclick="recordKey(2)">2</button>
+            <button class="puzzle-btn" onclick="recordKey(3)">3</button>
+        </div>
+
+        <!-- Login Hidden -->
+        <div id="accessSection" class="access-panel hidden">
+            <div class="lock-icon">⏤⎋⏤</div>
+            <p style="margin:10px 0 5px">[ أدخل رمز التفويض ]</p>
+            <input type="password" id="secretKey" placeholder="****************" autocomplete="off">
+            <br>
+            <button class="btn-terminal" onclick="verifyCode()">› فك الحجب ‹</button>
+            <div class="hint-text">💡 دليل أولي : *عياره lemo*</div>
+            <div id="status-message"></div>
+        </div>
+
+        <!-- Access Status (shown when already authenticated) -->
+        <div id="accessBadge" class="access-badge" style="display: none;">
+            ⚡ وصول مصرح به - مرحباً أيها المحقق ⚡
+        </div>
+
+        <!-- Files -->
+        <div id="filesContainer" class="secret-files">
+            <h3>⚡ ملفات مُصنفة ⚡</h3>
+            <div class="file-card" onclick="loadCaseFile('report.html')">
+                <span class="file-emoji">📄</span> 45-تقرير التحقيق
+            </div>
+            <div class="file-card" onclick="loadCaseFile('map.html')">
+                <span class="file-emoji">🗺️</span> 21-خريطة المسرح
+            </div>
+            <div class="file-card" onclick="loadCaseFile('profile.html')">
+                <span class="file-emoji">🧬</span> 09-ملف: العنزي
+            </div>
+        </div>
+
+        <!-- Final -->
+        <button id="finishMission" onclick="terminateCase()">✖ إنهاء القضية ✖</button>
+    </main>
+
+    <script>
+        (function() {
+            // MATRIX
+            const canvas = document.getElementById('matrix-canvas');
+            const ctx = canvas.getContext('2d');
+            let width, height;
+
+            function resizeCanvas() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = width;
+                canvas.height = height;
+            }
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            const chars = '01アイウエオカキクケコザジズゼゾ'.split('');
+            const fontSize = 16;
+            let columns;
+            let drops = [];
+
+            function initMatrix() {
+                columns = Math.floor(width / fontSize);
+                drops = [];
+                for (let i = 0; i < columns; i++) {
+                    drops[i] = Math.floor(Math.random() * -height / fontSize);
+                }
+            }
+            initMatrix();
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+                initMatrix();
+            });
+
+            function drawMatrix() {
+                ctx.fillStyle = 'rgba(0, 10, 8, 0.07)';
+                ctx.fillRect(0, 0, width, height);
+                ctx.fillStyle = '#0f6';
+                ctx.font = `bold ${fontSize}px 'Courier New', monospace`;
+                for (let i = 0; i < drops.length; i++) {
+                    const char = chars[Math.floor(Math.random() * chars.length)];
+                    ctx.fillText(char, i * fontSize, drops[i] * fontSize);
+                    if (drops[i] * fontSize > height && Math.random() > 0.985) {
+                        drops[i] = 0;
+                    }
+                    drops[i]++;
+                }
+            }
+            setInterval(drawMatrix, 35);
+
+            // -------------------- CASE LOGIC --------------------
+            let sequence = [];
+            const correctSeq = [1, 2, 3];
+
+            // التحقق من حالة المصادقة عند تحميل الصفحة
+            const isAuthenticated = localStorage.getItem('case_authenticated') === 'true';
+            
+            window.recordKey = (num) => {
+                // إذا كان المستخدم مصادقًا بالفعل، لا حاجة لإدخال الرمز مرة أخرى
+                if (isAuthenticated) {
+                    return;
+                }
+                
+                sequence.push(num);
+                if (sequence.length === 3) {
+                    if (JSON.stringify(sequence) === JSON.stringify(correctSeq)) {
+                        document.getElementById('accessSection').classList.remove('hidden');
+                    } else {
+                        alert('❌ خطأ في التسلسل... حاول مجددًا');
+                    }
+                    sequence = [];
+                }
+            };
+
+            // التحقق من حالة المصادقة عند تحميل الصفحة
+            if (isAuthenticated) {
+                // إخفاء قسم إدخال الرمز
+                document.getElementById('accessSection').classList.add('hidden');
+                // إظهار شارة المصادقة
+                document.getElementById('accessBadge').style.display = 'inline-block';
+                // إظهار الملفات مباشرة
+                document.getElementById('filesContainer').style.display = 'block';
+            }
+
+            // Password = "زومبي ابو طقعه"
+            window.verifyCode = () => {
+                const input = document.getElementById('secretKey').value.trim();
+                const statusEl = document.getElementById('status-message');
+                
+                if (input === 'زومبي ابو طقعه') {
+                    statusEl.innerHTML = '🟢 وصول مصرح به. مرحبًا أيها المحقق.';
+                    
+                    // حفظ حالة المصادقة
+                    localStorage.setItem('case_authenticated', 'true');
+                    
+                    // إخفاء قسم إدخال الرمز
+                    document.getElementById('accessSection').classList.add('hidden');
+                    // إظهار شارة المصادقة
+                    document.getElementById('accessBadge').style.display = 'inline-block';
+                    // إظهار الملفات
+                    document.getElementById('filesContainer').style.display = 'block';
+                } else {
+                    statusEl.innerHTML = '🔴 رمز خاطئ. يتم تسجيل المحاولة.';
+                }
+            };
+
+            // Open files (with localstorage check)
+            window.loadCaseFile = (page) => {
+                localStorage.setItem(page, Date.now());
+                window.location.href = page;
+                checkAllFilesOpened();
+            };
+
+            function checkAllFilesOpened() {
+                const r = localStorage.getItem('report.html');
+                const m = localStorage.getItem('map.html');
+                const p = localStorage.getItem('profile.html');
+                if (r && m && p) {
+                    document.getElementById('finishMission').style.display = 'inline-block';
+                }
+            }
+
+            window.terminateCase = () => {
+                window.location.href = 'rating.html';
+            };
+
+            // Run check on load
+            checkAllFilesOpened();
+
+            // Override name everywhere: changed from قريطم محمد to محمد العنزي (but inside files)
+            // Also ensure password hint is there
+        })();
+    </script>
+</body>
+</html>

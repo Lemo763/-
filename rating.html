@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>التقييم النهائي</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            background: #0a1f18;
+            color: #aaffdd;
+            font-family: 'Courier New', monospace;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .rating-center {
+            background: #07271f;
+            border: 3px solid #2fad84;
+            max-width: 600px;
+            padding: 3rem 2rem;
+            border-radius: 50px;
+            text-align: center;
+            box-shadow: 0 0 60px #4af0b655;
+        }
+        h1 {
+            font-size: 3rem;
+            letter-spacing: 8px;
+            margin-top: 0;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px #22eeaa;
+        }
+        .stars {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0 20px;
+        }
+        .star-btn {
+            background: transparent;
+            font-size: 4rem;
+            line-height: 1;
+            cursor: pointer;
+            border: none;
+            color: #5fffbe;
+            transition: 0.2s;
+            padding: 0 5px;
+            filter: drop-shadow(0 0 8px lime);
+        }
+        .star-btn:hover {
+            transform: scale(1.3);
+            color: #fbffb5;
+            filter: drop-shadow(0 0 15px yellow);
+        }
+        #stars-given {
+            min-height: 35px;
+            font-size: 1.6rem;
+            margin: 15px 0;
+        }
+        textarea {
+            width: 100%;
+            background: #10382d;
+            border: 2px solid #3ccf9e;
+            border-radius: 25px;
+            padding: 20px;
+            font-size: 1.2rem;
+            color: #e2fff0;
+            font-family: 'Courier New', monospace;
+            resize: none;
+            margin: 15px 0;
+        }
+        textarea::placeholder {
+            color: #7baf99;
+        }
+        .btn-send {
+            background: transparent;
+            border: 3px solid #65f7c0;
+            color: #d0ffee;
+            padding: 15px 40px;
+            font-size: 1.8rem;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: bold;
+            letter-spacing: 3px;
+            margin-top: 15px;
+        }
+        .btn-send:hover {
+            background: #00f0b5;
+            color: #0a221c;
+            box-shadow: 0 0 40px #aaffdd;
+        }
+        #final-thanks {
+            font-size: 2rem;
+            margin-top: 30px;
+            border-top: 2px solid;
+            padding-top: 25px;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="rating-center">
+        <h1>✶ التقييم ✶</h1>
+        <p>ساهم في تطوير التحقيق</p>
+
+        <div class="stars" id="starContainer">
+            <button class="star-btn" onclick="setRating(1)">★</button>
+            <button class="star-btn" onclick="setRating(2)">★</button>
+            <button class="star-btn" onclick="setRating(3)">★</button>
+            <button class="star-btn" onclick="setRating(4)">★</button>
+            <button class="star-btn" onclick="setRating(5)">★</button>
+        </div>
+
+        <div id="stars-given"></div>
+
+        <textarea id="feedbackText" placeholder="اكتب رأيك عن القضية... كيف وجدت الغموض؟"></textarea>
+        <br>
+        <button class="btn-send" onclick="submitRating()">إرسال</button>
+        <div id="final-thanks"></div>
+    </div>
+
+    <script>
+        let currentRating = 0;
+
+        function setRating(star) {
+            currentRating = star;
+            let starsDisplay = '';
+            for (let i = 0; i < star; i++) starsDisplay += '★';
+            for (let i = star; i < 5; i++) starsDisplay += '☆';
+            document.getElementById('stars-given').innerHTML = `[ ${starsDisplay} ]  =  ${star} نجوم`;
+        }
+
+        function submitRating() {
+            const feedback = document.getElementById('feedbackText').value;
+            if (currentRating === 0) {
+                alert('يرجى اختيار تقييم بالنجوم');
+                return;
+            }
+
+            // Hide form and show thanks
+            document.getElementById('starContainer').style.display = 'none';
+            document.getElementById('stars-given').style.display = 'none';
+            document.getElementById('feedbackText').style.display = 'none';
+            document.querySelector('.btn-send').style.display = 'none';
+
+            document.getElementById('final-thanks').innerHTML = `
+                ✓ شكرًا لتقييمك ${currentRating} نجوم<br>
+                <span style="font-size:1.3rem">"الغموض مستمر... ربما يظهر العنزي مجددًا"</span>
+            `;
+        }
+    </script>
+</body>
+</html>
